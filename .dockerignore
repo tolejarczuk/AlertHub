@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+.git/
+.gitignore
+artifacts/
+node_modules/
+**/node_modules/
+frontend/

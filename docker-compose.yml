@@ -1,0 +1,130 @@
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: alerthub-backend:dev
+  environment: &backend-environment
+    ASPNETCORE_URLS: http://+:8080
+    ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=alert_hub;Username=alert_hub;Password=${PG_PASSWORD:-alert_hub_dev}
+    AlertHub__ConfigPath: /app/config
+    AlertHub__ArtifactsPath: /app/artifacts
+    AlertHub__IncidentBaseUrl: ${ALERTHUB_INCIDENT_BASE_URL:-http://localhost:8081}
+    AlertHub__Hmac__Secret: ${ALERTHUB_HMAC_SECRET:-dev-hmac-secret-change-me}
+    AlertHub__Hmac__ProbeSecret: ${ALERTHUB_PROBE_SECRET:-dev-probe-secret-change-me}
+    AlertHub__Notifications__Mode: ${ALERTHUB_NOTIFICATIONS_MODE:-file}
+    AlertHub__Zabbix__Enabled: ${ZABBIX_POLL_ENABLED:-false}
+    AlertHub__Zabbix__Url: ${ZABBIX_URL:-}
+    AlertHub__Zabbix__Token: ${ZABBIX_TOKEN:-}
+    AlertHub__Zabbix__PollIntervalSeconds: ${ZABBIX_POLL_INTERVAL_SECONDS:-60}
+    AlertHub__Zabbix__InitialLookbackSeconds: ${ZABBIX_INITIAL_LOOKBACK_SECONDS:-3600}
+    AlertHub__Zabbix__ServiceFallbackTag: ${ZABBIX_SERVICE_FALLBACK_TAG:-}
+    AlertHub__Zabbix__FailureClassFallbackTag: ${ZABBIX_FAILURE_CLASS_FALLBACK_TAG:-}
+    AlertHub__Zabbix__FailureClassValueMap: ${ZABBIX_FAILURE_CLASS_VALUE_MAP:-}
+    AlertHub__Zabbix__EnvironmentFromHost: ${ZABBIX_ENVIRONMENT_FROM_HOST:-false}
+    AlertHub__Zabbix__DefaultEnvironment: ${ZABBIX_DEFAULT_ENVIRONMENT:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: alert_hub
+      POSTGRES_USER: alert_hub
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-alert_hub_dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alert_hub -d alert_hub"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: ["api/AlertHub.Api.dll", "--migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *backend
+    command: ["api/AlertHub.Api.dll"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - artifacts:/app/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["worker/AlertHub.Worker.dll"]
+    volumes:
+      - artifacts:/app/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend/AlertHub
+      dockerfile: Dockerfile
+    ports:
+      - "8081:80"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./docker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -t '$$SYS/broker/version' -C 1 -W 3 >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  probes:
+    <<: *backend
+    command: ["probes/AlertHub.Probes.dll"]
+    environment:
+      <<: *backend-environment
+      AlertHub__ApiBaseUrl: http://api:8080
+    depends_on:
+      api:
+        condition: service_started
+      mosquitto:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mqtt-publisher:
+    image: eclipse-mosquitto:2
+    profiles: ["mqtt-test"]
+    depends_on:
+      mosquitto:
+        condition: service_started
+    command:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          mosquitto_pub -h mosquitto -t robots/test/status -m "{\"ts\":\"$(date -u +%FT%TZ)\"}";
+          sleep 3;
+        done
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  artifacts:

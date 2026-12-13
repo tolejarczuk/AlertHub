@@ -1,0 +1,18 @@
+{
+  "event_id": "fixture-duplicate-storm",
+  "event_type": "problem",
+  "event_name": "Duplicate storm fixture",
+  "host": "prod-ingress-01",
+  "severity": "High",
+  "clock": 0,
+  "tags": {
+    "service": "portal",
+    "env": "prod",
+    "component": "ingress",
+    "failure_class": "data_flow",
+    "tier": "1"
+  },
+  "trigger_key": "replay.duplicate.storm",
+  "evidence_summary": "Synthetic duplicate storm",
+  "zabbix_url": "https://status.yamabikorobots.net/"
+}

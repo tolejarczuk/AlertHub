@@ -1,0 +1,85 @@
+# Probe definitions. The probe runner is built in Phase 2; these entries are
+# disabled until the real targets and credentials are available.
+# Secrets are never stored here: use a reference such as "env:NAME" and inject
+# the value at runtime.
+version: 1
+probes:
+  - id: portal-mqtt-flow
+    type: mqtt-flow
+    enabled: false
+    display_name: Portal MQTT flow
+    failure_class: data_flow
+    service: portal
+    component: ingress
+    environment: prod
+    interval: 30s
+    thresholds:
+      max_silence_seconds: "180"
+      min_messages_per_minute: "10"
+    settings:
+      broker: "mqtts://mqtt.example:8883"
+      topic: "robots/+/status"
+      credential_ref: "env:ALERTHUB_MQTT_CREDENTIAL"
+
+  - id: log-pipeline-freshness
+    type: log-canary
+    enabled: false
+    display_name: Log pipeline freshness
+    failure_class: data_flow
+    service: log-pipeline
+    component: signoz
+    environment: prod
+    interval: 60s
+    thresholds:
+      max_age_seconds: "300"
+    settings:
+      signoz_url: "https://signoz.example"
+      canary_source: "alerthub-canary"
+      token_ref: "env:ALERTHUB_SIGNOZ_TOKEN"
+
+  - id: backup-chain-age
+    type: backup-age
+    enabled: false
+    display_name: Backup chain age
+    failure_class: backup
+    service: backup-chain
+    component: manifest
+    environment: prod
+    interval: 300s
+    thresholds:
+      max_age_hours: "26"
+    settings:
+      manifest_path: "/srv/backups/latest.json"
+      host: "backup-01"
+      credential_ref: "env:ALERTHUB_BACKUP_SSH_KEY"
+
+  - id: mongodb-prod-replica
+    type: mongo-replica
+    enabled: false
+    display_name: MongoDB replica health
+    failure_class: availability
+    service: mongodb-prod
+    component: replica-set
+    environment: prod
+    interval: 60s
+    thresholds:
+      max_replication_lag_seconds: "30"
+    settings:
+      connection_ref: "env:ALERTHUB_MONGO_CONNECTION"
+
+  - id: local-mqtt-flow
+    type: mqtt-flow
+    enabled: true
+    display_name: Local MQTT flow
+    failure_class: data_flow
+    service: portal
+    component: ingress
+    environment: prod
+    interval: 10s
+    thresholds:
+      max_silence_seconds: "20"
+      min_messages_per_minute: "2"
+    settings:
+      broker: "mqtt://mosquitto:1883"
+      topic: "robots/+/status"
+      target: "local-mosquitto"
