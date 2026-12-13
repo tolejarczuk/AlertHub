@@ -1,0 +1,17 @@
+export * from './alertHubApi.service';
+import { AlertHubApiService } from './alertHubApi.service';
+export * from './audit.service';
+import { AuditService } from './audit.service';
+export * from './evaluation.service';
+import { EvaluationService } from './evaluation.service';
+export * from './incidents.service';
+import { IncidentsService } from './incidents.service';
+export * from './ingest.service';
+import { IngestService } from './ingest.service';
+export * from './probeIngest.service';
+import { ProbeIngestService } from './probeIngest.service';
+export * from './probes.service';
+import { ProbesService } from './probes.service';
+export * from './services.service';
+import { ServicesService } from './services.service';
+export const APIS = [AlertHubApiService, AuditService, EvaluationService, IncidentsService, IngestService, ProbeIngestService, ProbesService, ServicesService];

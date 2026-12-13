@@ -1,0 +1,26 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+artifacts/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# Local data
+pgdata/
+
+# OS / editor
+.DS_Store
+.idea/

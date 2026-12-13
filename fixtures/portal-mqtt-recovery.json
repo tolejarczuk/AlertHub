@@ -1,0 +1,18 @@
+{
+  "event_id": "fixture-portal-mqtt-recovery",
+  "event_type": "recovery",
+  "event_name": "No MQTT messages received",
+  "host": "prod-ingress-01",
+  "severity": "High",
+  "clock": 0,
+  "tags": {
+    "service": "portal",
+    "env": "prod",
+    "component": "ingress",
+    "failure_class": "data_flow",
+    "tier": "1"
+  },
+  "trigger_key": "portal.ingress.mqtt.no_messages",
+  "evidence_summary": "MQTT messages resumed",
+  "zabbix_url": "https://status.yamabikorobots.net/"
+}

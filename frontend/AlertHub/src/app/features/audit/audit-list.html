@@ -1,0 +1,50 @@
+<div class="page-head">
+  <div>
+    <h1>Audit</h1>
+    <p class="muted">State-changing actions with actor, object and before/after values. Read-only.</p>
+  </div>
+  <button class="btn" type="button" (click)="load()">Refresh</button>
+</div>
+
+@if (loading()) {
+<div class="note">Loading audit records...</div>
+} @else if (error()) {
+<div class="note error">
+  {{ error() }}
+  <button class="btn" type="button" (click)="load()">Retry</button>
+</div>
+} @else if (entries().length === 0) {
+<div class="note">No audit records yet.</div>
+} @else {
+<article class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>When (UTC)</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Object</th>
+          <th>Before</th>
+          <th>After</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.id) {
+        <tr>
+          <td>{{ entry.created_at | date: 'yyyy-MM-dd HH:mm:ss' : 'UTC' }}</td>
+          <td>{{ entry.actor }}</td>
+          <td>{{ entry.action }}</td>
+          <td>
+            {{ entry.object_type }}
+            <span class="object-id">{{ entry.object_id }}</span>
+          </td>
+          <td><code class="json">{{ entry.before }}</code></td>
+          <td><code class="json">{{ entry.after }}</code></td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</article>
+}

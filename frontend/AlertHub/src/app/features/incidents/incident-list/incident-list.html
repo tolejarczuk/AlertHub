@@ -1,0 +1,147 @@
+<div class="page-head">
+  <div>
+    <h1>Incidents</h1>
+    <p class="muted">What needs attention now. P1/P2 are notified; P3/P4 stay here until the digest work lands.</p>
+  </div>
+  <button class="btn" type="button" (click)="refresh()">Refresh</button>
+</div>
+
+@if (message()) {
+<div class="note" [class.error]="messageError()">{{ message() }}</div>
+}
+
+<div class="card filters">
+  <div class="filter-row">
+    <label class="field">
+      State
+      <select class="select" [value]="state()" (change)="onStateChange($event)">
+        <option value="open,notified,acknowledged,reopened">Active</option>
+        <option value="open">Open</option>
+        <option value="notified">Notified</option>
+        <option value="acknowledged">Acknowledged</option>
+        <option value="resolved">Resolved</option>
+        <option value="">All states</option>
+      </select>
+    </label>
+
+    <label class="field">
+      Priority
+      <select class="select" [value]="priority()" (change)="onPriorityChange($event)">
+        <option value="">All priorities</option>
+        <option value="P1">P1</option>
+        <option value="P2">P2</option>
+        <option value="P3">P3</option>
+        <option value="P4">P4</option>
+      </select>
+    </label>
+
+    <label class="field">
+      Service
+      <select class="select" [value]="service()" (change)="onServiceChange($event)">
+        <option value="">All services</option>
+        @for (entry of services(); track entry.key) {
+        <option [value]="entry.key ?? ''">{{ entry.display_name ?? entry.key }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="field">
+      Environment
+      <select class="select" [value]="environment()" (change)="onEnvironmentChange($event)">
+        <option value="">All environments</option>
+        <option value="prod">prod</option>
+        <option value="staging">staging</option>
+        <option value="test">test</option>
+        <option value="dev">dev</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+@if (loading()) {
+<div class="note">Loading incidents...</div>
+} @else if (error()) {
+<div class="note error">
+  {{ error() }}
+  <button class="btn" type="button" (click)="refresh()">Retry</button>
+</div>
+} @else if (groups().length === 0) {
+<div class="note">No incidents match the current filters.</div>
+} @else { @for (group of groups(); track group.priority) {
+<div class="section">{{ sectionLabel(group.priority) }}</div>
+
+@for (incident of group.incidents; track incident.id) {
+<article
+  class="card"
+  [class.p1]="incident.priority === 'P1'"
+  [class.p2]="incident.priority === 'P2'"
+  [class.p3]="incident.priority === 'P3'"
+  [class.p4]="incident.priority === 'P4'"
+>
+  <h2 class="title">{{ incident.priority }} - {{ incident.title }}</h2>
+  <p class="sub">
+    {{ incident.id }} - {{ incident.environment }} - first seen {{ firstSeenText(incident.first_seen) }}
+  </p>
+
+  <dl class="facts">
+    <dt>Service</dt>
+    <dd>
+      {{ incident.service_display_name }} @if (incident.component) {
+      <span class="muted"> / {{ incident.component }}</span>
+      }
+      <span class="muted"> ({{ incident.environment }})</span>
+    </dd>
+
+    <dt>Impact</dt>
+    <dd>{{ incident.impact }}</dd>
+
+    <dt>Evidence</dt>
+    <dd>{{ incident.evidence_summary }}</dd>
+
+    <dt>First action</dt>
+    <dd>{{ incident.first_action }}</dd>
+
+    <dt>Owner</dt>
+    <dd>
+      {{ incident.owner }} @if (incident.backup_owner) {
+      <span class="muted"> / backup {{ incident.backup_owner }}</span>
+      }
+    </dd>
+
+    <dt>Runbook</dt>
+    <dd>
+      @if (incident.runbook_url) {
+      <a [href]="incident.runbook_url" target="_blank" rel="noopener noreferrer">
+        {{ runbookLabel(incident.runbook_url) }}
+      </a>
+      } @else {
+      <span class="muted">not configured</span>
+      }
+    </dd>
+  </dl>
+
+  <div class="actions">
+    <a class="btn primary" [routerLink]="['/incidents', incident.id]">Open incident</a>
+    @if (incident.runbook_url) {
+    <a class="btn" [href]="incident.runbook_url" target="_blank" rel="noopener noreferrer"> Open runbook </a>
+    }
+    <button class="btn" type="button" [disabled]="!canAck(incident.state)" (click)="acknowledge(incident)">
+      Acknowledge
+    </button>
+    <button
+      class="btn ai"
+      type="button"
+      disabled
+      title="AI-assisted triage - follow-up concept, not in the Sprint 3 PoC"
+    >
+      Analyze with AI
+    </button>
+  </div>
+
+  <p class="ai-note">
+    AI action: pre-analyse logs/crashdumps and suggest a fix plus pre-programmed actions. Follow-up concept, not Sprint
+    3 scope.
+  </p>
+  <p class="footer">{{ footerFor(incident.priority) }}</p>
+</article>
+} } }

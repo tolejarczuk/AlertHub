@@ -1,0 +1,72 @@
+# Priority rules are evaluated top-down; the first match wins.
+# Each rule has exactly one of: all, any, or default.
+# Condition values are always lists. Supported fields:
+#   tier, env, failure_class, customer_impact, data_loss_risk,
+#   threshold_critical, severity
+# Zabbix severity is an input, never an override. R9 is the default.
+version: 1
+dedupe_window_minutes: 30
+close_window_hours: 24
+office_hours:
+  timezone: Europe/Amsterdam
+  start: "08:00"
+  end: "18:00"
+  days: [Monday, Tuesday, Wednesday, Thursday, Friday]
+rules:
+  - id: R1
+    priority: P1
+    any:
+      - customer_impact: [true]
+      - data_loss_risk: [true]
+      - failure_class: [security]
+
+  - id: R2
+    priority: P1
+    all:
+      - tier: ["1"]
+      - env: [prod]
+      - failure_class: [data_flow, availability, backup]
+
+  - id: R3
+    priority: P1
+    all:
+      - tier: ["1"]
+      - env: [prod]
+      - failure_class: [capacity, certificate]
+      - threshold_critical: [true]
+
+  - id: R4
+    priority: P2
+    all:
+      - tier: ["1"]
+      - env: [prod]
+      - failure_class: [capacity, certificate]
+
+  - id: R5
+    priority: P2
+    all:
+      - tier: ["2"]
+      - env: [prod]
+      - failure_class: [data_flow, availability, backup]
+
+  - id: R6
+    priority: P3
+    all:
+      - tier: ["2"]
+      - env: [prod]
+      - failure_class: [capacity, certificate, delivery]
+
+  - id: R7
+    priority: P4
+    all:
+      - env: [test, dev]
+      - customer_impact: [false]
+
+  - id: R8
+    priority: P4
+    all:
+      - failure_class: [info]
+
+  - id: R9
+    priority: P3
+    default: true

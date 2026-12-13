@@ -1,0 +1,54 @@
+.back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--fontys);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reason {
+  background: #f5f5f5;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 0 0 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timeline li {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.timeline li:last-child {
+  border-bottom: 0;
+}
+
+.timeline .time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 120px;
+}
+
+.timeline .action {
+  font-weight: 600;
+}
+
+.timeline .note-text {
+  color: #424242;
+}

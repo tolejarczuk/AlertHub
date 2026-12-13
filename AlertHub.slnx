@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AlertHub.Api/AlertHub.Api.csproj" />
+    <Project Path="src/AlertHub.Core/AlertHub.Core.csproj" />
+    <Project Path="src/AlertHub.Infrastructure/AlertHub.Infrastructure.csproj" />
+    <Project Path="src/AlertHub.Probes/AlertHub.Probes.csproj" />
+    <Project Path="src/AlertHub.Worker/AlertHub.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AlertHub.Tests/AlertHub.Tests.csproj" />
+  </Folder>
+</Solution>

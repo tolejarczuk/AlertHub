@@ -1,0 +1,27 @@
+<header class="app-header">
+  <div class="app-header-main">
+    <div>
+      <h1 class="brand">Alert Hub</h1>
+      <p>Incident workspace - Sprint 3 PoC</p>
+    </div>
+    <nav class="nav">
+      <a routerLink="/incidents" routerLinkActive="active">Incidents</a>
+      <a routerLink="/audit" routerLinkActive="active">Audit</a>
+    </nav>
+  </div>
+</header>
+
+<div class="dev-bar">
+  <span>
+    Dev mode: Zitadel login is deferred. The actor is sent as
+    <code>X-AlertHub-Actor</code> and recorded in the audit trail.
+  </span>
+  <label class="actor">
+    Actor
+    <input class="actor-input" [value]="actor()" (input)="onActorInput($event)" />
+  </label>
+</div>
+
+<main class="content">
+  <router-outlet />
+</main>

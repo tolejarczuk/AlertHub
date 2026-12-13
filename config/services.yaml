@@ -1,0 +1,125 @@
+# Service catalogue - the source of truth for ownership and response context.
+# Every in-scope service must have owner, backup_owner, impact, first_action and runbook_url.
+# TODO: replace the example runbook/dashboard URLs and owner names with the real values
+# before the demo. A missing required field fails startup validation.
+version: 1
+services:
+  - key: portal
+    display_name: Portal
+    tier: 1
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "Customers cannot reach the portal or the API."
+    first_action: "Check the ingress deployment and certificate binding, then the portal health endpoint."
+    runbook_url: "https://runbooks.example/portal"
+    dashboard_url: "https://dashboards.example/portal"
+    dependencies: [ingress, mongodb-prod, mssql-prod]
+    tags: [customer-facing, api]
+    customer_impact: true
+    data_loss_risk: false
+
+  - key: log-pipeline
+    display_name: Log pipeline (DockerLogTransmuter -> SigNoz)
+    tier: 2
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "Logs from affected hosts are missing in SigNoz; incidents there are blind."
+    first_action: "Check DockerLogTransmuter and logspout on the affected host, then verify SigNoz ingestion."
+    runbook_url: "https://runbooks.example/log-pipeline"
+    dashboard_url: "https://dashboards.example/log-pipeline"
+    dependencies: [signoz-prod]
+    tags: [observability, internal]
+    customer_impact: false
+    data_loss_risk: false
+
+  - key: backup-chain
+    display_name: Backup chain
+    tier: 1
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "Disaster recovery is at risk; the last successful backup is older than the RPO."
+    first_action: "Check the backup job and manifest age, then re-run the failed step."
+    runbook_url: "https://runbooks.example/backup-chain"
+    dashboard_url: "https://dashboards.example/backup-chain"
+    dependencies: [backup-host]
+    tags: [dr, internal]
+    customer_impact: false
+    data_loss_risk: true
+
+  - key: mongodb-prod
+    display_name: MongoDB prod
+    tier: 1
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "Production data is unavailable or a replica set is degraded."
+    first_action: "Check the replica set status and the affected node, then verify the primary."
+    runbook_url: "https://runbooks.example/mongodb-prod"
+    dashboard_url: "https://dashboards.example/mongodb-prod"
+    dependencies: [mongodb-cluster]
+    tags: [database, production]
+    customer_impact: true
+    data_loss_risk: true
+
+  - key: mssql
+    display_name: MSSQL
+    tier: 1
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "A database is unavailable or degraded; dependent services fail or slow down."
+    first_action: "Check the SQL service, blocking, disk and the latest backup on the affected host."
+    runbook_url: "https://runbooks.example/mssql"
+    dashboard_url: "https://dashboards.example/mssql"
+    dependencies: [mssql-prod]
+    tags: [database, production]
+    customer_impact: false
+    data_loss_risk: false
+
+  - key: vpn
+    display_name: VPN
+    tier: 2
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "Remote access and VPN client capacity are degraded."
+    first_action: "Check the VPN server, the client count and the tunnel to the affected site."
+    runbook_url: "https://runbooks.example/vpn"
+    dashboard_url: "https://dashboards.example/vpn"
+    dependencies: []
+    tags: [network, internal]
+    customer_impact: false
+    data_loss_risk: false
+
+  - key: iot
+    display_name: AWS IoT
+    tier: 1
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "Robot telemetry through AWS IoT is delayed or rejected."
+    first_action: "Check AWS IoT logs, authorisation and throttling for the affected thing policy."
+    runbook_url: "https://runbooks.example/iot"
+    dashboard_url: "https://dashboards.example/iot"
+    dependencies: []
+    tags: [cloud, telemetry]
+    customer_impact: false
+    data_loss_risk: false
+
+  - key: alert-hub-probes
+    display_name: Alert Hub probes
+    tier: 3
+    environment: prod
+    owner: t.olejarczuk
+    backup_owner: infra-backup
+    impact: "A probe cannot run, so the target's data flow is unverified."
+    first_action: "Check the probe runner, its credentials and network access to the target."
+    runbook_url: "https://runbooks.example/alert-hub-probes"
+    dashboard_url: "https://dashboards.example/alert-hub-probes"
+    dependencies: []
+    tags: [observability, internal]
+    customer_impact: false
+    data_loss_risk: false
