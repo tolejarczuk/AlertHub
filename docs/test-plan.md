@@ -7,10 +7,12 @@ record; it is updated when the console, probes or integrations land.
 
 - Local: .NET SDK 10.0.404, PostgreSQL 16 in Docker, `alerthub-backend:dev`
   Compose image.
-- All events are synthetic. No production-impacting tests are run.
-- The Zabbix read-only token and test item are the next live interaction; the
-  poller test used a fake API in an isolated database. The item is disabled or
-  removed after the sprint.
+- The automated and manual E2E cases use synthetic fixtures. The live Zabbix
+  poll reads the real active problems through the API; it does not write to
+  Zabbix. E2E-18 used a fake API in an isolated database; E2E-19 used the live
+  8.0 instance.
+- The Zabbix test item is a harmless trapper item; it is disabled or removed
+  after the sprint.
 
 ## 2. Automated tests
 
